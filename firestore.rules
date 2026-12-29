@@ -1,0 +1,181 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny all access unless explicitly matched and allowed below.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Security Primitives ---
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function hasVerifiedEmail() {
+      return isSignedIn()
+        && request.auth.token.email is string
+        && request.auth.token.email.size() > 3
+        && request.auth.token.email.size() <= 254
+        && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidEmailId(email) {
+      return email is string
+        && email.size() >= 5
+        && email.size() <= 254
+        && email.matches('^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$');
+    }
+
+    function isPrimaryAdmin() {
+      return hasVerifiedEmail()
+        && request.auth.token.email.lower() == 'admin@sosw.eu';
+    }
+
+    function isResearcher() {
+      return hasVerifiedEmail()
+        && (
+          request.auth.token.email.lower() in ['admin@sosw.eu', 'mazurek.edyta79@gmail.com']
+          || exists(/databases/$(database)/documents/researchers/$(request.auth.token.email.lower()))
+        );
+    }
+
+    // --- Answer Enum Helpers (verbatim from firebase-blueprint.json) ---
+
+    function isYesNoUnsure(val) {
+      return val is string
+        && val.size() <= 20
+        && val in ['tak', 'nie', 'trudno_powiedziec'];
+    }
+
+    function isPosNegUnsure(val) {
+      return val is string
+        && val.size() <= 20
+        && val in ['pozytywnie', 'negatywnie', 'trudno_powiedziec'];
+    }
+
+    function isTopMotivator(val) {
+      return val is string
+        && val.size() <= 25
+        && val in [
+          'nagroda_uznaniowa',
+          'nagroda_specjalna',
+          'awans',
+          'kwalifikacje',
+          'zaden'
+        ];
+    }
+
+    function isGender(val) {
+      return val is string
+        && val.size() <= 15
+        && val in ['kobieta', 'mezczyzna'];
+    }
+
+    function isAgeGroup(val) {
+      return val is string
+        && val.size() <= 15
+        && val in ['18_30', '31_40', '41_50', 'powyzej_50'];
+    }
+
+    function isEducation(val) {
+      return val is string
+        && val.size() <= 15
+        && val in ['wyzsze', 'srednie', 'zawodowe', 'podstawowe'];
+    }
+
+    function isTenure(val) {
+      return val is string
+        && val.size() <= 15
+        && val in ['ponizej_1', 'od_1_do_10', 'powyzej_10'];
+    }
+
+    function isValidSurveyResponse(data) {
+      let requiredKeys = [
+        'q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8', 'q9', 'q10',
+        'q11', 'q12', 'q13', 'q14', 'q15', 'q16', 'q17',
+        'schemaVersion', 'submittedAt'
+      ];
+      return data.keys().hasAll(requiredKeys)
+        && data.keys().hasOnly(requiredKeys)
+        && isYesNoUnsure(data.q1)
+        && isYesNoUnsure(data.q2)
+        && isPosNegUnsure(data.q3)
+        && isYesNoUnsure(data.q4)
+        && isYesNoUnsure(data.q5)
+        && isPosNegUnsure(data.q6)
+        && isYesNoUnsure(data.q7)
+        && isYesNoUnsure(data.q8)
+        && isYesNoUnsure(data.q9)
+        && isPosNegUnsure(data.q10)
+        && isYesNoUnsure(data.q11)
+        && isTopMotivator(data.q12)
+        && isPosNegUnsure(data.q13)
+        && isGender(data.q14)
+        && isAgeGroup(data.q15)
+        && isEducation(data.q16)
+        && isTenure(data.q17)
+        && data.schemaVersion is int
+        && data.schemaVersion == 1
+        && data.submittedAt == request.time;
+    }
+
+    function isValidResearcherAccess(data, researcherEmail) {
+      let requiredKeys = ['email', 'role', 'addedBy', 'createdAt'];
+      return data.keys().hasAll(requiredKeys)
+        && data.keys().hasOnly(requiredKeys)
+        && data.email is string
+        && data.email.size() >= 5
+        && data.email.size() <= 254
+        && data.email == researcherEmail
+        && data.role is string
+        && data.role.size() <= 20
+        && data.role == 'researcher'
+        && data.addedBy is string
+        && data.addedBy.size() <= 128
+        && data.addedBy == request.auth.uid
+        && data.createdAt == request.time;
+    }
+
+    // --- Collection: Anonymous Survey Responses ---
+    // Public create is intentionally enabled because this is an anonymous employee survey.
+    // No PII fields are allowed; reads are strictly restricted to verified researchers.
+    match /survey_responses/{responseId} {
+      allow create: if isValidId(responseId) && isValidSurveyResponse(incoming());
+      allow get: if isValidId(responseId) && isResearcher();
+      allow list: if isResearcher() && resource.data.schemaVersion == 1;
+      allow update: if false;
+      allow delete: if isValidId(responseId) && isPrimaryAdmin();
+    }
+
+    // --- Collection: Authorized Researchers ---
+    // Primary admin manages read-only analytics access for additional researcher Google accounts.
+    match /researchers/{researcherEmail} {
+      allow get: if isValidEmailId(researcherEmail)
+        && hasVerifiedEmail()
+        && (
+          request.auth.token.email.lower() == 'admin@sosw.eu'
+          || request.auth.token.email.lower() == researcherEmail
+        );
+      allow list: if isPrimaryAdmin() && resource.data.role == 'researcher';
+      allow create: if isValidEmailId(researcherEmail)
+        && isPrimaryAdmin()
+        && isValidResearcherAccess(incoming(), researcherEmail);
+      allow update: if false;
+      allow delete: if isValidEmailId(researcherEmail) && isPrimaryAdmin();
+    }
+  }
+}

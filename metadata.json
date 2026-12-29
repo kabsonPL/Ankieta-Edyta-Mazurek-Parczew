@@ -1,0 +1,6 @@
+{
+  "name": "Badanie motywacji pracowników — Urząd Miejski w Parczewie",
+  "description": "Anonimowa ankieta naukowa do pracy magisterskiej (Uniwersytet WSEI) badająca system motywacji pracowników Urzędu Miejskiego w Parczewie, wraz z panelem wyników i eksportem CSV.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

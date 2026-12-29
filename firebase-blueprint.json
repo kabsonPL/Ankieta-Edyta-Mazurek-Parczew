@@ -1,0 +1,184 @@
+{
+  "entities": {
+    "SurveyResponse": {
+      "title": "SurveyResponse",
+      "description": "Single anonymous questionnaire response for the employee motivation study at Urząd Miejski w Parczewie (no personal identifiers stored).",
+      "type": "object",
+      "properties": {
+        "q1": {
+          "type": "string",
+          "enum": ["tak", "nie", "trudno_powiedziec"],
+          "maxLength": 20,
+          "description": "Czy w ubiegłym roku otrzymał Pan / otrzymała Pani nagrodę uznaniową?"
+        },
+        "q2": {
+          "type": "string",
+          "enum": ["tak", "nie", "trudno_powiedziec"],
+          "maxLength": 20,
+          "description": "Czy w ubiegłym roku otrzymał Pan / otrzymała Pani nagrodę specjalną?"
+        },
+        "q3": {
+          "type": "string",
+          "enum": ["pozytywnie", "negatywnie", "trudno_powiedziec"],
+          "maxLength": 20,
+          "description": "Jak ocenia Pan / Pani system zasad przyznawania nagród uznaniowych i nagród specjalnych?"
+        },
+        "q4": {
+          "type": "string",
+          "enum": ["tak", "nie", "trudno_powiedziec"],
+          "maxLength": 20,
+          "description": "Czy jest Pan zadowolony / Pani zadowolona z wysokości swojego miesięcznego wynagrodzenia?"
+        },
+        "q5": {
+          "type": "string",
+          "enum": ["tak", "nie", "trudno_powiedziec"],
+          "maxLength": 20,
+          "description": "Czy w ubiegłym roku otrzymał Pan / otrzymała Pani propozycję awansu?"
+        },
+        "q6": {
+          "type": "string",
+          "enum": ["pozytywnie", "negatywnie", "trudno_powiedziec"],
+          "maxLength": 20,
+          "description": "Jak ocenia Pan / Pani możliwość swojego awansu w Urzędzie?"
+        },
+        "q7": {
+          "type": "string",
+          "enum": ["tak", "nie", "trudno_powiedziec"],
+          "maxLength": 20,
+          "description": "Czy w Pana / Pani opinii zasady awansowania w Urzędzie są jasne i przejrzyste?"
+        },
+        "q8": {
+          "type": "string",
+          "enum": ["tak", "nie", "trudno_powiedziec"],
+          "maxLength": 20,
+          "description": "Czy w ubiegłym roku skorzystał Pan / skorzystała Pani z możliwości podniesienia kwalifikacji?"
+        },
+        "q9": {
+          "type": "string",
+          "enum": ["tak", "nie", "trudno_powiedziec"],
+          "maxLength": 20,
+          "description": "Czy szkolenia organizowane przez Urząd są skutecznym narzędziem rozwoju zawodowego?"
+        },
+        "q10": {
+          "type": "string",
+          "enum": ["pozytywnie", "negatywnie", "trudno_powiedziec"],
+          "maxLength": 20,
+          "description": "Jak ocenia Pan / Pani swój dotychczasowy rozwój zawodowy w okresie pracy w Urzędzie?"
+        },
+        "q11": {
+          "type": "string",
+          "enum": ["tak", "nie", "trudno_powiedziec"],
+          "maxLength": 20,
+          "description": "Czy jest Pan zadowolony / Pani zadowolona z działań kierownictwa w celu zwiększenia motywacji?"
+        },
+        "q12": {
+          "type": "string",
+          "enum": ["nagroda_uznaniowa", "nagroda_specjalna", "awans", "kwalifikacje", "zaden"],
+          "maxLength": 25,
+          "description": "Największy czynnik motywujący pracowników Urzędu do bardziej wydajnej i efektywnej pracy."
+        },
+        "q13": {
+          "type": "string",
+          "enum": ["pozytywnie", "negatywnie", "trudno_powiedziec"],
+          "maxLength": 20,
+          "description": "Jak ogólnie ocenia Pan / Pani system motywacyjny stosowany w Urzędzie?"
+        },
+        "q14": {
+          "type": "string",
+          "enum": ["kobieta", "mezczyzna"],
+          "maxLength": 15,
+          "description": "Płeć pracownika Urzędu."
+        },
+        "q15": {
+          "type": "string",
+          "enum": ["18_30", "31_40", "41_50", "powyzej_50"],
+          "maxLength": 15,
+          "description": "Wiek pracownika Urzędu."
+        },
+        "q16": {
+          "type": "string",
+          "enum": ["wyzsze", "srednie", "zawodowe", "podstawowe"],
+          "maxLength": 15,
+          "description": "Wykształcenie pracownika Urzędu."
+        },
+        "q17": {
+          "type": "string",
+          "enum": ["ponizej_1", "od_1_do_10", "powyzej_10"],
+          "maxLength": 15,
+          "description": "Staż pracy w Urzędzie."
+        },
+        "schemaVersion": {
+          "type": "number",
+          "enum": [1],
+          "description": "Survey schema version (always 1)."
+        },
+        "submittedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of anonymous submission (request.time)."
+        }
+      },
+      "required": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6",
+        "q7",
+        "q8",
+        "q9",
+        "q10",
+        "q11",
+        "q12",
+        "q13",
+        "q14",
+        "q15",
+        "q16",
+        "q17",
+        "schemaVersion",
+        "submittedAt"
+      ]
+    },
+    "ResearcherAccess": {
+      "title": "ResearcherAccess",
+      "description": "Email allowlist record granting read-only analytics access to the thesis researcher dashboard.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "Authorized researcher Google account email (lowercase)."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["researcher"],
+          "maxLength": 20,
+          "description": "Granted access role (strictly 'researcher')."
+        },
+        "addedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "UID of the primary administrator who granted access."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when access was granted."
+        }
+      },
+      "required": ["email", "role", "addedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/survey_responses/{responseId}": {
+      "schema": { "$ref": "#/entities/SurveyResponse" },
+      "description": "Anonymous survey submissions. Public create with strict schema validation; read/list strictly restricted to verified researchers; immutable after creation."
+    },
+    "/researchers/{researcherEmail}": {
+      "schema": { "$ref": "#/entities/ResearcherAccess" },
+      "description": "Authorized researcher emails granted access to aggregated results and CSV export."
+    }
+  }
+}
